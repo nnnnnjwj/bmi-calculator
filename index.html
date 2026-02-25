@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Pro BMI Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:0.4s;
+}
+
+body.light{
+    background:linear-gradient(135deg,#4e73df,#1cc88a);
+}
+
+body.dark{
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+.container{
+    width:380px;
+    padding:25px;
+    border-radius:25px;
+    backdrop-filter:blur(15px);
+    background:rgba(255,255,255,0.15);
+    box-shadow:0 10px 40px rgba(0,0,0,0.3);
+    text-align:center;
+    color:white;
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+.toggle{
+    position:absolute;
+    top:20px;
+    right:20px;
+    cursor:pointer;
+    font-size:14px;
+    background:white;
+    color:black;
+    padding:6px 12px;
+    border-radius:20px;
+}
+
+.input-box{
+    margin:10px 0;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    margin-top:12px;
+    padding:10px 18px;
+    border:none;
+    border-radius:20px;
+    background:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.result{
+    margin-top:15px;
+    font-weight:bold;
+}
+
+svg{
+    margin-top:15px;
+}
+
+circle{
+    fill:none;
+    stroke-width:10;
+    stroke-linecap:round;
+}
+
+.progress{
+    stroke:#2ecc71;
+    stroke-dasharray:440;
+    stroke-dashoffset:440;
+    transition:1s ease;
+}
+
+.history{
+    margin-top:15px;
+    max-height:100px;
+    overflow:auto;
+    font-size:14px;
+    text-align:left;
+}
+
+.history div{
+    margin-bottom:5px;
+}
+
+.clear-btn{
+    background:#ff7675;
+    color:white;
+    margin-top:8px;
+}
+</style>
+</head>
+
+<body class="light">
+
+<div class="toggle" onclick="toggleMode()">🌙 Mode</div>
+
+<div class="container">
+<h2>💪 Ultra BMI</h2>
+
+<div class="input-box">
+<input type="number" id="height" placeholder="Height (cm)">
+</div>
+
+<div class="input-box">
+<input type="number" id="weight" placeholder="Weight (kg)">
+</div>
+
+<button onclick="calculateBMI()">Calculate</button>
+
+<div class="result" id="result"></div>
+
+<svg width="160" height="160">
+<circle cx="80" cy="80" r="70" stroke="#ddd"></circle>
+<circle cx="80" cy="80" r="70" class="progress" id="progress"></circle>
+</svg>
+
+<div class="history" id="history"></div>
+<button class="clear-btn" onclick="clearHistory()">Clear History</button>
+
+</div>
+
+<script>
+
+let progress = document.getElementById("progress");
+let historyDiv = document.getElementById("history");
+
+function calculateBMI(){
+
+let height = document.getElementById("height").value / 100;
+let weight = document.getElementById("weight").value;
+let result = document.getElementById("result");
+
+if(!height || !weight){
+    result.innerHTML="⚠ Enter valid values";
+    return;
+}
+
+let bmi = (weight/(height*height)).toFixed(1);
+
+let category="";
+let color="";
+
+if(bmi < 18.5){
+    category="Underweight";
+    color="#3498db";
+}
+else if(bmi < 24.9){
+    category="Normal";
+    color="#2ecc71";
+}
+else if(bmi < 29.9){
+    category="Overweight";
+    color="#f1c40f";
+}
+else{
+    category="Obese";
+    color="#e74c3c";
+}
+
+result.innerHTML=`BMI: ${bmi} (${category})`;
+progress.style.stroke=color;
+
+let offset = 440 - (bmi/40)*440;
+progress.style.strokeDashoffset=offset;
+
+saveHistory(bmi,category);
+}
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+document.body.classList.toggle("light");
+}
+
+function saveHistory(bmi,category){
+let history = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+history.push(`BMI: ${bmi} (${category})`);
+localStorage.setItem("bmiHistory",JSON.stringify(history));
+displayHistory();
+}
+
+function displayHistory(){
+let history = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+historyDiv.innerHTML="";
+history.forEach(item=>{
+    let div=document.createElement("div");
+    div.textContent=item;
+    historyDiv.appendChild(div);
+});
+}
+
+function clearHistory(){
+localStorage.removeItem("bmiHistory");
+displayHistory();
+}
+
+displayHistory();
+
+</script>
+
+</body>
+</html>
